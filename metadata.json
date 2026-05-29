@@ -1,0 +1,6 @@
+{
+  "name": "Nicolas Sinclair Portfolio",
+  "description": "Portfólio pessoal e acadêmico de Nícolas Sinclair Oliveira Barbosa",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

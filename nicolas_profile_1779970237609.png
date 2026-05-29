@@ -1,0 +1,262 @@
+import React, { useState } from 'react';
+import { personalInfo, experiences, certifications, skills } from '../data';
+import { Clipboard, Printer, User, FileText, Check } from 'lucide-react';
+
+export default function ResumeBuilder() {
+  const [profileFocus, setProfileFocus] = useState<'finance' | 'ai' | 'full'>('full');
+  const [copied, setCopied] = useState(false);
+
+  const getFilteredSkills = () => {
+    if (profileFocus === 'finance') {
+      return skills.filter(s => s.category === 'Finanças' || s.category === 'Soft Skills');
+    }
+    if (profileFocus === 'ai') {
+      return skills.filter(s => s.category === 'IA / Ferramentas' || s.category === 'Soft Skills');
+    }
+    return skills;
+  };
+
+  const getIntroText = () => {
+    switch(profileFocus) {
+      case 'finance':
+        return "Profissional de Administração com forte atuação em Gestão Financeira. Amplo domínio de rotinas de Contas a Pagar, Conciliação Bancária multi-empresa, faturamento de convênios médicos, matemática financeira (HP 12C) e desenvolvimento de orçamentos gerenciais. Focado em acurácia, redução de custos e organização documental para auditoria.";
+      case 'ai':
+        return "Administrador moderno focado em Inovação e Produtividade Corporativa. Pioneiro na integração de Engenharia de Prompts, Agentes autônomos, NotebookLM e inteligência artificial generativa em rotinas de atendimento e relatórios. Especialista em Excel Avançado com Dashboards e Power BI para mineração de dados comerciais.";
+      default:
+        return personalInfo.bio;
+    }
+  };
+
+  const copyPlaintext = () => {
+    const textToCopy = `
+NÍCOLAS SINCLAIR OLIVEIRA BARBOSA
+Idade: 28 anos | Salvador, BA
+Contato: ${personalInfo.phone} | ${personalInfo.email}
+
+RESUMO PROFISSIONAL
+${getIntroText()}
+
+EXPERIÊNCIA PROFISSIONAL
+${experiences.map(e => `
+- ${e.role} | ${e.company} (${e.period})
+  ${e.description}
+  Atividades principais:
+  ${e.activities.map(act => `  * ${act}`).join('\n')}
+`).join('\n')}
+
+FORMAÇÃO ACADÊMICA
+- Centro Universitário UNIFATECIE:
+  * Tecnólogo em Gestão Financeira (Cursando - Previsão 2027)
+  * Bacharelado em Administração (Cursando - Previsão 2028)
+
+CERTIFICAÇÕES EM DESTAQUE
+${certifications.slice(0, 8).map(c => `- ${c.name} (${c.institution} - ${c.workload})`).join('\n')}
+
+COMPETÊNCIAS
+${getFilteredSkills().map(s => `- ${s.name} (${s.level})`).join('\n')}
+    `;
+
+    navigator.clipboard.writeText(textToCopy);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handlePrint = () => {
+    window.print();
+  };
+
+  return (
+    <div className="space-y-6" id="cv">
+      {/* Configuration Header */}
+      <div className="bg-[#111111] p-5 rounded-xl border border-zinc-900 space-y-4">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h3 className="font-display font-semibold text-white text-base tracking-tight flex items-center gap-2">
+              <FileText className="h-5 w-5 text-[#F5A623]" />
+              Gerador de Currículo Sob Demanda
+            </h3>
+            <p className="text-xs text-[#A0A0A0] font-sans">Ajuste a ênfase das competências antes de salvar ou imprimir o documento.</p>
+          </div>
+
+          <div className="flex gap-2 text-xs">
+            <button
+              onClick={copyPlaintext}
+              className="flex items-center gap-1.5 px-3 py-2 bg-zinc-900 border border-zinc-800 text-[#A0A0A0] hover:text-white rounded-lg transition-all"
+            >
+              {copied ? <Check className="h-3.5 w-3.5 text-green-400" /> : <Clipboard className="h-3.5 w-3.5" />}
+              {copied ? 'Copiado!' : 'Copiar Texto'}
+            </button>
+            <button
+              onClick={handlePrint}
+              className="flex items-center gap-1.5 px-3.5 py-2 bg-[#F5A623] hover:bg-[#F5A623]/90 text-black font-semibold rounded-lg transition-all shadow-md shadow-[#F5A623]/10"
+            >
+              <Printer className="h-3.5 w-3.5" />
+              Imprimir CV
+            </button>
+          </div>
+        </div>
+
+        {/* Clean Profile Focus Selection in horizontal layout */}
+        <div className="flex flex-col sm:flex-row gap-1 bg-[#161616] p-1 rounded-xl border border-zinc-900">
+          <button
+            onClick={() => setProfileFocus('full')}
+            className={`flex-1 py-2 px-3 text-center rounded-lg text-xs font-medium transition-all ${
+              profileFocus === 'full' 
+                ? 'bg-zinc-800 text-white font-semibold' 
+                : 'text-[#A0A0A0] hover:text-white hover:bg-zinc-900'
+            }`}
+          >
+            Foco Completo (Geral)
+          </button>
+          <button
+            onClick={() => setProfileFocus('finance')}
+            className={`flex-1 py-2 px-3 text-center rounded-lg text-xs font-medium transition-all ${
+              profileFocus === 'finance' 
+                ? 'bg-zinc-800 text-white font-semibold' 
+                : 'text-[#A0A0A0] hover:text-white hover:bg-zinc-900'
+            }`}
+          >
+            Ênfase em Finanças & Gestão
+          </button>
+          <button
+            onClick={() => setProfileFocus('ai')}
+            className={`flex-1 py-2 px-3 text-center rounded-lg text-xs font-medium transition-all ${
+              profileFocus === 'ai' 
+                ? 'bg-zinc-800 text-white font-semibold' 
+                : 'text-[#A0A0A0] hover:text-white hover:bg-zinc-900'
+            }`}
+          >
+            Ênfase em IA & Inovação
+          </button>
+        </div>
+      </div>
+
+      {/* Curriculum Paper Preview Container */}
+      <div className="bg-[#121214] p-2 rounded-2xl border border-zinc-900 shadow-2xl">
+        {/* Paper wrapper representing printed A4 */}
+        <div className="bg-[#FFFFFF] text-[#1E2022] p-8 md:p-12 rounded-xl font-sans shadow-md max-w-4xl mx-auto border border-gray-200 overflow-hidden text-sm print:shadow-none print:border-none">
+          
+          {/* Main Printable Header */}
+          <div className="border-b-2 border-[#F5A623] pb-5 flex flex-col md:flex-row justify-between items-start md:items-end gap-3 text-[#1E2022]">
+            <div>
+              <h1 className="text-2xl font-black font-display tracking-tight text-[#0A0A0A] uppercase">{personalInfo.name}</h1>
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#F5A623] font-mono mt-1">
+                {profileFocus === 'full' && 'Dupla Graduação: Administração & Gestão Financeira'}
+                {profileFocus === 'finance' && 'Especialista Administrativo Financeiro'}
+                {profileFocus === 'ai' && 'Administrador de Processos & Especialista em IA'}
+              </p>
+            </div>
+            
+            <div className="text-right text-xs space-y-0.5 text-gray-600 font-mono">
+              <p>{personalInfo.location}</p>
+              <p>{personalInfo.phone}</p>
+              <p>{personalInfo.email}</p>
+            </div>
+          </div>
+
+          {/* Grid Layout on Paper */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
+            
+            {/* Left part of Paper: Resume intro & education */}
+            <div className="md:col-span-2 space-y-6">
+              
+              {/* Profile Intro */}
+              <div className="space-y-1.5">
+                <h3 className="text-xs font-bold uppercase tracking-widest text-[#0A0A0A] border-b border-gray-200 pb-1 font-mono">Resumo Profissional</h3>
+                <p className="text-xs text-gray-700 leading-normal text-justify">
+                  {getIntroText()}
+                </p>
+              </div>
+
+              {/* Experience List on printed layout */}
+              <div className="space-y-4">
+                <h3 className="text-xs font-bold uppercase tracking-widest text-[#0A0A0A] border-b border-gray-200 pb-1 font-mono">Experiência Profissional</h3>
+                <div className="space-y-4">
+                  {experiences.map(exp => (
+                    <div key={exp.role} className="space-y-1.5">
+                      <div className="flex justify-between items-baseline gap-1 text-xs">
+                        <span className="font-bold text-[#0A0A0A]">{exp.role}</span>
+                        <span className="font-mono text-[10px] text-gray-400 flex-shrink-0">{exp.period}</span>
+                      </div>
+                      <p className="font-medium text-[11px] text-[#F5A623]">{exp.company}</p>
+                      <p className="text-[11px] text-gray-600 leading-normal text-justify">{exp.description}</p>
+                      
+                      {/* Short Bullet of activities for compact resume */}
+                      <ul className="list-disc list-inside text-[11px] text-gray-700 space-y-0.5 pl-1.5">
+                        {exp.activities.slice(0, 3).map((act, i) => (
+                          <li key={i}><span className="text-[11px]">{act}</span></li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Right Part of Paper: Education, skills & languages */}
+            <div className="space-y-6 md:border-l md:border-gray-150 md:pl-6">
+              
+              {/* Academic progress summary */}
+              <div className="space-y-2">
+                <h3 className="text-xs font-bold uppercase tracking-widest text-[#0A0A0A] border-b border-gray-200 pb-1 font-mono">Formação Acadêmica</h3>
+                <div className="space-y-3">
+                  <div className="text-xs">
+                    <p className="font-bold text-[#0A0A0A]">Gestão Financeira</p>
+                    <p className="text-[11px] text-gray-650">UNIFATECIE (Previsão: 2027)</p>
+                    <p className="text-[10px] text-gray-450 font-mono">Média Geral: 8.35/10</p>
+                  </div>
+                  <div className="text-xs">
+                    <p className="font-bold text-[#0A0A0A]">Administração de Empresas</p>
+                    <p className="text-[11px] text-gray-650">UNIFATECIE (Previsão: 2028)</p>
+                    <p className="text-[10px] text-gray-450 font-mono">Média Geral: 8.85/10</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Skills */}
+              <div className="space-y-2">
+                <h3 className="text-xs font-bold uppercase tracking-widest text-[#0A0A0A] border-b border-gray-200 pb-1 font-mono">Habilidades</h3>
+                <div className="flex flex-wrap gap-1">
+                  {getFilteredSkills().map(sk => (
+                    <span 
+                      key={sk.name}
+                      className="text-[10px] bg-gray-100 text-gray-800 border border-gray-200 px-2 py-0.5 rounded font-mono"
+                    >
+                      {sk.name}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* Certifications Highlights */}
+              <div className="space-y-2">
+                <h3 className="text-xs font-bold uppercase tracking-widest text-[#0A0A0A] border-b border-gray-200 pb-1 font-mono">Certificações</h3>
+                <div className="space-y-2">
+                  {certifications
+                    .filter(c => profileFocus === 'full' || (profileFocus === 'ai' ? c.category === 'IA & Inovação' : c.category !== 'IA & Inovação'))
+                    .slice(0, 4)
+                    .map(cert => (
+                      <div key={cert.name} className="text-[10px] leading-tight text-gray-700">
+                        <span className="font-semibold text-gray-800">{cert.name}</span>
+                        <p className="text-[9px] text-gray-400 font-mono">{cert.institution} ({cert.workload})</p>
+                      </div>
+                    ))}
+                </div>
+              </div>
+
+              {/* Languages */}
+              <div className="space-y-2">
+                <h3 className="text-xs font-bold uppercase tracking-widest text-[#0A0A0A] border-b border-gray-200 pb-1 font-mono">Idiomas</h3>
+                <div className="space-y-1 text-xs text-gray-700">
+                  <p className="flex justify-between"><span className="font-semibold">Português</span> <span className="text-gray-400 font-mono text-[10px]">Nativo</span></p>
+                  <p className="flex justify-between"><span className="font-semibold">Inglês</span> <span className="text-gray-400 font-mono text-[10px]">Intermediário</span></p>
+                  <p className="flex justify-between"><span className="font-semibold">Espanhol</span> <span className="text-gray-400 font-mono text-[10px]">Básico</span></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
